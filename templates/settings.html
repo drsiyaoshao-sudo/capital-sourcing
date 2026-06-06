@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Raise Profile — Investor Sourcing{% endblock %}
+
+{% block content %}
+<div class="px-6 py-8 max-w-3xl mx-auto" x-data="{ saved: {{ 'true' if request.query_params.get('saved') == '1' else 'false' }} }">
+
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-100">Raise Profile</h1>
+    <p class="text-gray-400 text-sm mt-1">Your company description and raise parameters are sent to Claude to score investor fit.</p>
+  </div>
+
+  <div x-show="saved" x-cloak x-transition
+    class="mb-6 flex items-center gap-3 px-4 py-3 rounded-lg bg-emerald-900/50 border border-emerald-700 text-emerald-300 text-sm">
+    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+    </svg>
+    Profile saved — future scoring will use your updated raise profile.
+    <button @click="saved = false" class="ml-auto text-emerald-400 hover:text-emerald-200">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <form action="/api/settings" method="post" class="space-y-6">
+
+    <!-- Company Identity -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-4">
+      <h2 class="text-base font-semibold text-gray-100">Company Identity</h2>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1.5">Company Name</label>
+        <input type="text" name="company_name" value="{{ profile.company_name }}"
+          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm
+                 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500"
+          placeholder="e.g. RECHO AI Inc."/>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-1.5">Raise Stage</label>
+          <select name="raise_stage"
+            class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm
+                   focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500">
+            {% for stage in ['pre-seed', 'seed', 'series-a', 'series-b'] %}
+            <option value="{{ stage }}" {% if profile.raise_stage == stage %}selected{% endif %}>{{ stage | title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-300 mb-1.5">Target Raise Amount (USD)</label>
+          <input type="text" name="raise_amount" value="{{ profile.raise_amount or '' }}"
+            class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm
+                   focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500"
+            placeholder="e.g. 2000000"/>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1.5">Geography Preference</label>
+        <input type="text" name="geography_preference" value="{{ profile.geography_preference }}"
+          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm
+                 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500"
+          placeholder="e.g. North America"/>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-300 mb-1.5">Deck URL (optional)</label>
+        <input type="url" name="deck_url" value="{{ profile.deck_url or '' }}"
+          class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm
+                 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500"
+          placeholder="https://pitch.com/..."/>
+      </div>
+    </div>
+
+    <!-- Sectors -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+      <h2 class="text-base font-semibold text-gray-100 mb-1">Sector Tags</h2>
+      <p class="text-xs text-gray-500 mb-4">One tag per line — used to match investor sector focus. Claude reads these.</p>
+      <textarea name="sectors_raw" rows="6"
+        class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm
+               focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 resize-y"
+        placeholder="deep-tech&#10;hardware&#10;AI&#10;MEMS&#10;IoT&#10;edge-computing">{{ sectors_raw }}</textarea>
+    </div>
+
+    <!-- Company Description / Pitch -->
+    <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+      <h2 class="text-base font-semibold text-gray-100 mb-1">Company Description / Pitch</h2>
+      <p class="text-xs text-gray-500 mb-4">This is sent to Claude as the context for scoring every investor. Include what you do, traction, team, and what you're looking for.</p>
+      <textarea name="company_description" rows="22"
+        class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm
+               font-mono focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 resize-y"
+        placeholder="Company: ...&#10;Stage: ...&#10;&#10;WHAT WE DO&#10;...">{{ profile.company_description }}</textarea>
+    </div>
+
+    <div class="flex justify-end">
+      <button type="submit"
+        class="px-6 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors">
+        Save Profile
+      </button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

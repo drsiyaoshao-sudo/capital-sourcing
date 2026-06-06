@@ -1,0 +1,11 @@
+.env
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.py[cod]
+.DS_Store
+agent.log
+cron.log
+health_monitor.log
+static/

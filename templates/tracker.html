@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Pipeline — Investor Sourcing{% endblock %}
+
+{% block content %}
+<div class="p-6 max-w-6xl mx-auto">
+
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-white">Fundraising Pipeline</h1>
+    <p class="text-gray-400 text-sm mt-1">Active investor outreach — researched through term sheet</p>
+  </div>
+
+  {% if not investors %}
+  <div class="flex flex-col items-center justify-center py-20 text-gray-500">
+    <svg class="w-12 h-12 mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+    </svg>
+    <p class="text-lg font-medium">No active outreach yet</p>
+    <p class="text-sm mt-1">Open an investor from the <a href="/" class="text-violet-400">dashboard</a> and mark as Researched or Contacted.</p>
+  </div>
+
+  {% else %}
+
+  {% set overdue = investors | selectattr('id', 'in', overdue_ids) | list %}
+  {% if overdue %}
+  <div class="bg-yellow-900/30 border border-yellow-700/50 rounded-xl px-4 py-3 mb-4 flex items-start gap-2">
+    <svg class="w-5 h-5 text-yellow-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+    </svg>
+    <div>
+      <p class="text-yellow-300 text-sm font-medium">{{ overdue | length }} follow-up{{ 's' if overdue|length > 1 }} overdue</p>
+      <p class="text-yellow-500 text-xs mt-0.5">
+        {% for i in overdue %}{{ i.firm_name }}{% if not loop.last %}, {% endif %}{% endfor %}
+      </p>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-gray-800 text-xs text-gray-500 uppercase tracking-wide">
+          <th class="text-left px-4 py-3">Investor</th>
+          <th class="text-left px-4 py-3 hidden sm:table-cell">Score</th>
+          <th class="text-left px-4 py-3 hidden md:table-cell">Stage</th>
+          <th class="text-left px-4 py-3 hidden lg:table-cell">Follow-up</th>
+          <th class="text-left px-4 py-3">Status</th>
+          <th class="text-left px-4 py-3 hidden xl:table-cell">Intro Path</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-800">
+        {% for inv in investors %}
+        {% set color = score_color(inv.fit_score) %}
+        {% set is_overdue = inv.id in overdue_ids %}
+        <tr class="hover:bg-gray-800/50 transition-colors {% if is_overdue %}bg-yellow-900/10{% endif %}">
+
+          <td class="px-4 py-3">
+            <a href="/investor/{{ inv.id }}" class="hover:text-violet-300 transition-colors">
+              <div class="font-medium text-gray-100 leading-snug">{{ inv.firm_name }}</div>
+              {% if inv.partner_name %}
+              <div class="text-gray-500 text-xs mt-0.5">{{ inv.partner_name }}</div>
+              {% endif %}
+            </a>
+          </td>
+
+          <td class="px-4 py-3 hidden sm:table-cell">
+            {% if inv.fit_score is not none %}
+            <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold text-white score-{{ color }}">{{ inv.fit_score }}</span>
+            {% else %}
+            <span class="text-gray-600">—</span>
+            {% endif %}
+          </td>
+
+          <td class="px-4 py-3 text-gray-400 hidden md:table-cell">{{ inv.fund_stage or '—' }}</td>
+
+          <td class="px-4 py-3 hidden lg:table-cell">
+            {% if inv.follow_up_date %}
+            <span class="{% if is_overdue %}text-yellow-400 font-medium{% else %}text-gray-400{% endif %}">
+              {% if is_overdue %}⚠ {% endif %}{{ inv.follow_up_date }}
+            </span>
+            {% else %}
+            <span class="text-gray-600">—</span>
+            {% endif %}
+          </td>
+
+          <td class="px-4 py-3">
+            <span class="text-xs px-2 py-0.5 rounded-full status-{{ inv.status }}">{{ inv.status | replace('-', ' ') }}</span>
+          </td>
+
+          <td class="px-4 py-3 text-gray-500 hidden xl:table-cell text-xs">
+            {{ inv.intro_path or '—' }}
+          </td>
+
+          <td class="px-4 py-3">
+            <a href="/investor/{{ inv.id }}" class="text-gray-500 hover:text-violet-400 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+          </td>
+        </tr>
+
+        {% if inv.notes %}
+        <tr class="{% if is_overdue %}bg-yellow-900/5{% endif %}">
+          <td colspan="7" class="px-4 pb-3 pt-0">
+            <p class="text-gray-500 text-xs italic">📝 {{ inv.notes | truncate(160) }}</p>
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="text-gray-600 text-xs mt-3 text-right">{{ investors | length }} active outreach{{ 'es' if investors|length != 1 }}</p>
+  {% endif %}
+</div>
+{% endblock %}

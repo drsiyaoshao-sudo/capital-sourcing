@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Investor Sourcing{% endblock %}
+
+{% block content %}
+<div class="p-6 max-w-7xl mx-auto" x-data="{ showAdd: false }">
+
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Investor Dashboard</h1>
+      <p class="text-gray-400 text-sm mt-1">VC · Angel · Accelerator · Family Office — fit-scored by Claude Sonnet</p>
+    </div>
+    <button @click="showAdd = true"
+      class="inline-flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-500 rounded-lg text-sm font-medium transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Add Investor
+    </button>
+  </div>
+
+  <!-- Add Investor Modal -->
+  <div x-show="showAdd" x-cloak
+    class="fixed inset-0 z-50 flex items-center justify-center p-4"
+    @keydown.escape.window="showAdd = false">
+
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-black/70" @click="showAdd = false"></div>
+
+    <!-- Modal panel -->
+    <div class="relative bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-800">
+        <h2 class="text-white font-semibold">Add Investor</h2>
+        <button @click="showAdd = false" class="text-gray-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form method="post" action="/api/investors/add" class="px-6 py-5 space-y-4">
+
+        <!-- Firm + Partner -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Firm Name <span class="text-red-400">*</span></label>
+            <input type="text" name="firm_name" required placeholder="e.g. Heavybit"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500"/>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Partner Name</label>
+            <input type="text" name="partner_name" placeholder="e.g. James Lindenbaum"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Partner Title</label>
+            <input type="text" name="partner_title" placeholder="e.g. Managing Director"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500"/>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Fund Stage</label>
+            <select name="fund_stage"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-200 text-sm focus:outline-none focus:border-violet-500">
+              <option value="">— select —</option>
+              <option value="pre-seed">Pre-seed</option>
+              <option value="seed">Seed</option>
+              <option value="series-a">Series A</option>
+              <option value="multi-stage">Multi-stage</option>
+              <option value="accelerator">Accelerator</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- URLs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">LinkedIn URL</label>
+            <input type="url" name="linkedin_url" placeholder="https://linkedin.com/in/..."
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500"/>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Website / Crunchbase</label>
+            <input type="url" name="website" placeholder="https://heavybit.com"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500"/>
+          </div>
+        </div>
+
+        <!-- Check size + geography -->
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Check Min (USD)</label>
+            <input type="text" name="check_size_min" placeholder="e.g. 250000"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500"/>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Check Max (USD)</label>
+            <input type="text" name="check_size_max" placeholder="e.g. 2000000"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500"/>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Geography</label>
+            <input type="text" name="geography" placeholder="North America"
+              class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500"/>
+          </div>
+        </div>
+
+        <!-- Sectors -->
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Sectors <span class="text-gray-600">(comma or one per line)</span></label>
+          <input type="text" name="sectors_raw" placeholder="devtools, AI, hardware, B2B-SaaS"
+            class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500"/>
+        </div>
+
+        <!-- Thesis -->
+        <div>
+          <label class="block text-xs text-gray-400 mb-1">Investment Thesis / Notes</label>
+          <textarea name="investment_thesis" rows="4"
+            placeholder="Paste thesis, bio, or any notes — Claude uses this to score fit…"
+            class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-violet-500 resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <p class="text-gray-500 text-xs">Claude Sonnet will score fit immediately after saving.</p>
+          <div class="flex gap-3">
+            <button type="button" @click="showAdd = false"
+              class="px-4 py-2 rounded-lg text-sm text-gray-400 hover:text-gray-200 border border-gray-700 transition-colors">
+              Cancel
+            </button>
+            <button type="submit"
+              class="px-5 py-2 bg-violet-600 hover:bg-violet-500 rounded-lg text-sm font-medium text-white transition-colors">
+              Add &amp; Score
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-6">
+    {% set stat_items = [
+      ("In DB",      stats.total,       "text-gray-300",   "bg-gray-800"),
+      ("Ever Found", stats.total_ever,  "text-gray-500",   "bg-gray-900"),
+      ("New",        stats.new,         "text-blue-300",   "bg-blue-900/40"),
+      ("Pipeline",   stats.pipeline,    "text-purple-300", "bg-purple-900/40"),
+      ("Score 85+",  stats.excellent,   "text-green-300",  "bg-green-900/40"),
+      ("Score 65+",  stats.good,        "text-yellow-300", "bg-yellow-900/40"),
+      ("Unscored",   stats.unscored,    "text-gray-400",   "bg-gray-800"),
+    ] %}
+    {% for label, val, text_cls, bg_cls in stat_items %}
+    <div class="rounded-xl {{ bg_cls }} px-4 py-3 text-center">
+      <div class="text-2xl font-bold {{ text_cls }}">{{ val }}</div>
+      <div class="text-xs text-gray-500 mt-0.5">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Filters -->
+  <form method="get" action="/" class="flex flex-wrap gap-2 mb-6">
+    <select name="status" onchange="this.form.submit()"
+      class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-1.5 focus:ring-violet-500">
+      <option value="">All statuses</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s | capitalize }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="source" onchange="this.form.submit()"
+      class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-1.5 focus:ring-violet-500">
+      <option value="">All sources</option>
+      {% for src in sources %}
+      <option value="{{ src }}" {% if filters.source == src %}selected{% endif %}>{{ src }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="stage" onchange="this.form.submit()"
+      class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-1.5 focus:ring-violet-500">
+      <option value="">All stages</option>
+      {% for st in stages %}
+      <option value="{{ st }}" {% if filters.stage == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="min_score" onchange="this.form.submit()"
+      class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-1.5 focus:ring-violet-500">
+      <option value="0"  {% if filters.min_score == 0  %}selected{% endif %}>Any score</option>
+      <option value="45" {% if filters.min_score == 45 %}selected{% endif %}>45+ moderate</option>
+      <option value="65" {% if filters.min_score == 65 %}selected{% endif %}>65+ good</option>
+      <option value="85" {% if filters.min_score == 85 %}selected{% endif %}>85+ excellent</option>
+    </select>
+
+    <select name="sort" onchange="this.form.submit()"
+      class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-1.5 focus:ring-violet-500">
+      <option value="score" {% if filters.sort == 'score' %}selected{% endif %}>Sort: Score</option>
+      <option value="date"  {% if filters.sort == 'date'  %}selected{% endif %}>Sort: Date</option>
+      <option value="firm"  {% if filters.sort == 'firm'  %}selected{% endif %}>Sort: Firm</option>
+    </select>
+
+    {% if filters.status or filters.source or filters.stage or filters.min_score %}
+    <a href="/" class="px-3 py-1.5 text-sm text-gray-400 hover:text-gray-200 border border-gray-700 rounded-lg">
+      Clear filters
+    </a>
+    {% endif %}
+  </form>
+
+  <!-- Investor grid -->
+  {% if not investors %}
+  <div class="flex flex-col items-center justify-center py-20 text-gray-500">
+    <svg class="w-12 h-12 mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+    </svg>
+    <p class="text-lg font-medium">No investors found</p>
+    <p class="text-sm mt-1">Click <span class="text-violet-400">Find Investors</span> in the sidebar to discover VCs.</p>
+  </div>
+  {% else %}
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    {% for inv in investors %}
+    {% set color = score_color(inv.fit_score) %}
+    <a href="/investor/{{ inv.id }}"
+      class="group block bg-gray-900 border border-gray-800 rounded-xl p-4 hover:border-violet-700 hover:shadow-lg hover:shadow-violet-900/20 transition-all">
+
+      <!-- Top row: score badge + source -->
+      <div class="flex items-center justify-between mb-3">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2 py-1 rounded-full text-white score-{{ color }}">
+          {% if inv.fit_score is not none %}{{ inv.fit_score }}/100{% else %}—{% endif %}
+        </span>
+        <span class="text-xs px-2 py-0.5 rounded-full text-white badge-{{ inv.source }}">{{ inv.source }}</span>
+      </div>
+
+      <!-- Firm name + partner -->
+      <h2 class="font-semibold text-white text-sm leading-snug group-hover:text-violet-300 transition-colors">
+        {{ inv.firm_name }}
+      </h2>
+      {% if inv.partner_name %}
+      <p class="text-gray-400 text-xs mt-0.5">{{ inv.partner_name }}{% if inv.partner_title %} · {{ inv.partner_title }}{% endif %}</p>
+      {% endif %}
+
+      <!-- Stage + check size -->
+      <div class="flex flex-wrap gap-1 mt-2">
+        {% if inv.fund_stage %}
+        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-800 text-gray-300">{{ inv.fund_stage }}</span>
+        {% endif %}
+        {% if inv.check_size_min or inv.check_size_max %}
+        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-800 text-gray-400">
+          {% if inv.check_size_min %}${{ "{:,}".format(inv.check_size_min) }}{% else %}?{% endif %}–{% if inv.check_size_max %}${{ "{:,}".format(inv.check_size_max) }}{% else %}?{% endif %}
+        </span>
+        {% endif %}
+        {% if inv.geography %}
+        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-800 text-gray-500">{{ inv.geography }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Sectors (first 3) -->
+      {% if inv.sectors %}
+      <div class="flex flex-wrap gap-1 mt-1.5">
+        {% for sec in inv.sectors[:3] %}
+        <span class="text-xs px-1.5 py-0.5 rounded bg-violet-900/30 text-violet-300">{{ sec }}</span>
+        {% endfor %}
+        {% if inv.sectors | length > 3 %}
+        <span class="text-xs text-gray-600">+{{ inv.sectors | length - 3 }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Fit headline -->
+      {% if inv.fit_headline %}
+      <p class="text-gray-400 text-xs mt-2 italic line-clamp-2">{{ inv.fit_headline }}</p>
+      {% endif %}
+
+      <!-- Bottom: status + re-score -->
+      <div class="flex items-center justify-between mt-3">
+        <span class="text-xs px-2 py-0.5 rounded-full status-{{ inv.status }}">{{ inv.status }}</span>
+        <form method="post" action="/api/investors/{{ inv.id }}/rescore"
+          @click.stop>
+          <button type="submit"
+            class="text-gray-600 hover:text-violet-400 text-xs transition-colors"
+            title="Re-score with Claude">
+            ↻ score
+          </button>
+        </form>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="text-gray-600 text-xs mt-4 text-right">{{ investors | length }} investors shown</p>
+  {% endif %}
+</div>
+{% endblock %}
